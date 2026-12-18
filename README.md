@@ -25,8 +25,9 @@ npm run dev
 ## How the build is served
 
 The device serves the page itself and loads the UI from the `css_url` / `js_url`
-in its ESPHome config. Every push to `main` builds the UI and deploys `dist/` to
-GitHub Pages (`.github/workflows/pages.yml`), so point the device there:
+in its ESPHome config. `.github/workflows/pages.yml` builds the UI on every push
+and pull request, but only deploys `dist/` to GitHub Pages when you run it by hand
+(Actions → Deploy to GitHub Pages → Run workflow, on `main`). Point the device there:
 
 ```yaml
 web_server:
@@ -35,8 +36,14 @@ web_server:
   js_url: https://callumhughes.github.io/kiln-ui/index.js
 ```
 
-No self-hosting is needed. Two things to know:
+No self-hosting is needed. Things to know:
 
+- Whatever is deployed runs on the device's own page, with full access to its
+  API: it can start firings and upload firmware. That's why deploys are manual.
+  Merging to `main` doesn't change what the kiln runs until you deploy.
+- To keep a known build fixed instead, run `npm run build` and serve `dist/`
+  yourself (any static host on your network works), then point `css_url` /
+  `js_url` at that.
 - Pages caches files for about 10 minutes, so a new deploy can take that long to
   reach the device's page (a hard refresh skips the browser's copy).
 - The browser opening the device needs internet access to fetch the UI. The API

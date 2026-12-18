@@ -31,8 +31,11 @@ jobs:
         with:
           path: dist
 
+  # Pushes and PRs only build. The deployed index.js runs on the kiln's own
+  # page (it can start firings and push firmware), so going live is a manual
+  # step: run this workflow from the Actions tab on main.
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
