@@ -25,15 +25,25 @@ npm run dev
 ## How the build is served
 
 The device serves the page itself and loads the UI from the `css_url` / `js_url`
-in its ESPHome config, so `dist/index.css` and `dist/index.js` go on whatever
-host those URLs point at:
+in its ESPHome config. Every push to `main` builds the UI and deploys `dist/` to
+GitHub Pages (`.github/workflows/pages.yml`), so point the device there:
 
 ```yaml
 web_server:
   port: 80
-  css_url: http://<asset-host>/index.css
-  js_url: http://<asset-host>/index.js
+  css_url: https://callumhughes.github.io/kiln-ui/index.css
+  js_url: https://callumhughes.github.io/kiln-ui/index.js
 ```
+
+No self-hosting is needed. Two things to know:
+
+- Pages caches files for about 10 minutes, so a new deploy can take that long to
+  reach the device's page (a hard refresh skips the browser's copy).
+- The browser opening the device needs internet access to fetch the UI. The API
+  calls themselves still go straight to the device.
+
+`raw.githubusercontent.com` URLs won't work here: GitHub serves them as
+`text/plain` with `nosniff`, so browsers refuse to run them.
 
 Because the device serves the page, the API is same-origin and the build uses a
 relative base. That comes from `.env.production` (`VITE_KILN_URL=/`), which is
@@ -54,6 +64,6 @@ on the device (earlier builds can't return a 204).
 
 ## Demo
 
-[https://kiln-controller.s3.eu-central-1.amazonaws.com/index.html](https://kiln-controller.s3.eu-central-1.amazonaws.com/index.html)
+[https://callumhughes.github.io/kiln-ui/](https://callumhughes.github.io/kiln-ui/)
 
 The status page will not work in the demo since there is no kiln connected. I might make a more functional demo at some point.
